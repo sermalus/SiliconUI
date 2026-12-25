@@ -1,0 +1,23 @@
+{
+  "tab": 0,
+  "search": "",
+  "day": 2,
+  "dateStr": "ВТ · 9 АВГ 1994",
+  "paused": false,
+  "testing": true,
+  "scale": 1,
+  "roster": [
+    { "name": "serm_commander", "initial": "S", "role": "Выживший", "roleKey": "survivor", "isMonster": false, "hp": 100, "ping": 5, "noclip": true, "god": false, "steamid": "STEAM_0:1:11" },
+    { "name": "Kira_RP", "initial": "K", "role": "Монстр", "roleKey": "monster", "isMonster": true, "hp": 450, "ping": 28, "noclip": false, "god": false, "steamid": "STEAM_0:1:22" },
+    { "name": "Дмитрий", "initial": "Д", "role": "Полиция", "roleKey": "police", "isMonster": false, "hp": 85, "ping": 19, "noclip": false, "god": false, "steamid": "STEAM_0:1:33" }
+  ],
+  "items": [
+    { "id": "canned_food", "name": "Консервы" },
+    { "id": "medkit", "name": "Аптечка" },
+    { "id": "axe", "name": "Топор" }
+  ],
+  "feats": [
+    { "key": "blur", "label": "GPU-блюр стекла", "desc": "Dual-Kawase 3D-размытие", "on": true },
+    { "key": "ghost_calls", "label": "Фантомные звонки", "desc": "Сюжетные звонки ночью", "on": true }
+  ]
+}

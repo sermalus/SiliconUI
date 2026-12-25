@@ -1,0 +1,58 @@
+name: Release SiliconUI
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --workspace
+      - run: cargo build --release -p siliconui-gmod -p siliconui-preview
+      - run: |
+          mkdir dist
+          cp target/release/siliconui_gmod.dll dist/gmcl_siliconui_win64.dll
+          cp target/release/siliconui-preview.exe dist/siliconui-preview.exe
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win64
+          path: dist/*
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test -p siliconui-core
+      - run: cargo build --release -p siliconui-gmod
+      - run: |
+          mkdir -p dist
+          cp target/release/libsiliconui_gmod.so dist/gmcl_siliconui_linux64.so
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux64
+          path: dist/*
+
+  release:
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - run: |
+          cd artifacts
+          sha256sum gmcl_siliconui_* siliconui-preview.exe > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: artifacts/*

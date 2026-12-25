@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<style>
+  /* Silicon RP Notifications (Center/Top RP Banner + Bottom-Center Toasts) — Frosted Mono, no shadow */
+  :root {
+    --primary: #FFFFFF;
+    --secondary: #D4D4D8;
+    --muted: #A1A1AA;
+    --surface-lowest: rgba(8, 9, 12, 0.68);
+    --surface-container: rgba(16, 18, 22, 0.80);
+    --surface-highest: rgba(48, 52, 62, 0.86);
+    --on-surface: #F4F4F5;
+    --outline-variant: rgba(255, 255, 255, 0.12);
+    --frosted-noise: 0.015;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 100%; height: 100%;
+    position: relative;
+    font-family: 'Manrope', sans-serif;
+    color: var(--on-surface);
+    overflow: hidden;
+  }
+  .crosshair {
+    position: fixed;
+    left: 638px; top: 358px;
+    width: 4px; height: 4px;
+    border-radius: 9999px;
+    background: var(--primary);
+  }
+  /* TOP-CENTER: Large Readable RP Banner (#rp-banner) */
+  .banner-wrap {
+    position: fixed;
+    left: 0; right: 0; top: 32px;
+    display: flex; justify-content: center;
+  }
+  .rp-banner {
+    width: 680px;
+    border-radius: 16px;
+    background: var(--surface-container);
+    backdrop-filter: blur(22px) saturate(95%) brightness(0.92);
+    border: 1px solid var(--outline-variant);
+    padding: 20px 24px 22px 24px;
+    display: flex; flex-direction: column; gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .b-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  }
+  .b-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 21px; font-weight: 700; line-height: 26px;
+    color: var(--on-surface);
+  }
+  .b-meta {
+    display: flex; align-items: center; gap: 12px; padding-top: 3px; flex-shrink: 0;
+  }
+  .b-key-wrap { display: flex; align-items: center; gap: 6px; }
+  .b-kbd {
+    border-radius: 6px;
+    background: var(--surface-highest);
+    border: 1px solid var(--outline-variant);
+    padding: 2px 7px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px; font-weight: 500;
+    color: var(--muted);
+  }
+  .b-hint { font-size: 11px; font-weight: 500; color: var(--muted); }
+  .b-rem {
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px; font-weight: 600;
+    color: var(--primary);
+  }
+  .b-body {
+    font-size: 14px; font-weight: 500; line-height: 21px;
+    color: rgba(244, 244, 245, 0.90);
+  }
+  .b-prog-track {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 4px;
+    background: var(--surface-lowest);
+    display: flex;
+  }
+  .b-prog-fill {
+    width: 68%; height: 4px;
+    background: var(--primary);
+    border-radius: 9999px;
+  }
+
+  /* BOTTOM-CENTER: RP Toasts (#rp-toasts) */
+  .toasts-wrap {
+    position: fixed;
+    left: 430px; bottom: 88px;
+    width: 420px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .toast {
+    width: 420px;
+    border-radius: 14px;
+    background: var(--surface-container);
+    backdrop-filter: blur(22px) saturate(95%) brightness(0.92);
+    border: 1px solid var(--outline-variant);
+    padding: 12px 16px 14px 16px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    text-align: center;
+  }
+  .t-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px; font-weight: 700; line-height: 18px;
+    color: var(--on-surface);
+  }
+  .t-body {
+    font-size: 12px; font-weight: 500; line-height: 17px;
+    color: var(--secondary);
+  }
+  .t-prog-track {
+    margin-top: 6px;
+    width: 100%; height: 3px;
+    border-radius: 9999px;
+    background: var(--surface-lowest);
+    display: flex; overflow: hidden;
+  }
+  .t-prog-fill { height: 3px; background: var(--primary); border-radius: 9999px; }
+
+  /* HUD Vitals & Ammo for context */
+  .vitals-row {
+    position: fixed;
+    left: 32px; bottom: 32px;
+    display: flex; align-items: flex-end; gap: 10px;
+  }
+  .capsule {
+    width: 152px;
+    border-radius: 16px;
+    padding: 10px 14px;
+    background: var(--surface-container);
+    backdrop-filter: blur(22px) saturate(95%) brightness(0.92);
+    border: 1px solid var(--outline-variant);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .cap-top { display: flex; align-items: center; gap: 8px; }
+  .cap-num { font-size: 22px; font-weight: 700; line-height: 1; color: var(--on-surface); }
+  .bar-track {
+    width: 100%; height: 6px; border-radius: 9999px;
+    background: var(--surface-lowest); display: flex; overflow: hidden;
+  }
+  .bar-fill { height: 6px; border-radius: 9999px; background: var(--primary); }
+  .bar-fill.armor { background: var(--secondary); }
+  .ammo-capsule {
+    position: fixed;
+    right: 32px; bottom: 32px;
+    border-radius: 16px;
+    padding: 10px 16px;
+    background: var(--surface-container);
+    backdrop-filter: blur(22px) saturate(95%) brightness(0.92);
+    border: 1px solid var(--outline-variant);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .ammo-vals { display: flex; align-items: baseline; gap: 5px; }
+  .ammo-clip { font-size: 22px; font-weight: 700; line-height: 1; color: var(--on-surface); }
+  .ammo-res { font-family: 'Geist Mono', monospace; font-size: 13px; font-weight: 500; color: var(--secondary); }
+  .icon { display: block; flex-shrink: 0; }
+</style>
+</head>
+<body>
+  <div class="crosshair"></div>
+
+  <!-- Top-Center Large RP Notification Banner -->
+  <div class="banner-wrap">
+    <div class="rp-banner">
+      <div class="b-top">
+        <span class="b-title">Со стороны горы донёсся скрежет</span>
+        <div class="b-meta">
+          <div class="b-key-wrap">
+            <span class="b-kbd">Backspace</span>
+            <span class="b-hint">Скрыть</span>
+          </div>
+          <span class="b-rem">09с</span>
+        </div>
+      </div>
+      <span class="b-body">Выйдите на улицу и осмотрите вышку связи за домом №4. Проверьте, работает ли домашний телефон.</span>
+      <div class="b-prog-track"><div class="b-prog-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Bottom-Center Silicon Toasts -->
+  <div class="toasts-wrap">
+    <div class="toast">
+      <span class="t-title">911</span>
+      <span class="t-body">Можно сообщить о находке с домашнего телефона.</span>
+      <div class="t-prog-track"><div class="t-prog-fill" style="width:74%;"></div></div>
+    </div>
+    <div class="toast">
+      <span class="t-title">Silicon</span>
+      <span class="t-body">Ключ найден. Теперь любой выживший может открыть склад за домом №4.</span>
+      <div class="t-prog-track"><div class="t-prog-fill" style="width:42%;"></div></div>
+    </div>
+  </div>
+
+  <!-- Bottom-Left Vitals -->
+  <div class="vitals-row">
+    <div class="capsule">
+      <div class="cap-top">
+        <svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span class="cap-num">100</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%;"></div></div>
+    </div>
+    <div class="capsule">
+      <div class="cap-top">
+        <svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="#D4D4D8"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+        <span class="cap-num">65</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill armor" style="width:65%;"></div></div>
+    </div>
+  </div>
+
+  <!-- Bottom-Right Ammo -->
+  <div class="ammo-capsule">
+    <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="#D4D4D8"><path d="M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10 10-4.49 10-10S17.51 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3-8c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3z"/></svg>
+    <div class="ammo-vals">
+      <span class="ammo-clip">30</span>
+      <span class="ammo-res">/ 120</span>
+    </div>
+  </div>
+</body>
+</html>

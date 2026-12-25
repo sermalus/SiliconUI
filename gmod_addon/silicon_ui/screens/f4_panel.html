@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<style>
+  /* 1:1 Stitch "1. Админка: Игроки" — Garry's Mod Frosted Mono */
+  :root {
+    --primary: #FFFFFF;
+    --on-primary: #0D0E11;
+    --secondary: #D4D4D8;
+    --surface-lowest: rgba(8, 9, 12, 0.68);
+    --surface-low: rgba(14, 16, 20, 0.56);
+    --surface-container: rgba(16, 18, 22, 0.80);
+    --surface-high: rgba(36, 40, 48, 0.80);
+    --surface-highest: rgba(48, 52, 62, 0.86);
+    --on-surface: #F4F4F5;
+    --outline-variant: rgba(255, 255, 255, 0.12);
+    --divider: rgba(255, 255, 255, 0.08);
+    --error: #FFB4AB;
+    --on-error: #690005;
+    --error-container: rgba(147, 0, 10, 0.80);
+    --on-error-container: #FFDAD6;
+    --frosted-noise: 0.015;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Manrope', sans-serif;
+    color: var(--on-surface);
+    overflow: hidden;
+  }
+  .shell {
+    width: 1080px;
+    border-radius: 24px;
+    padding: 24px;
+    background: var(--surface-container);
+    backdrop-filter: blur(24px) saturate(95%) brightness(0.92);
+    border: 1px solid var(--outline-variant);
+    display: flex; flex-direction: column; gap: 20px;
+  }
+  .hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .hdr-left { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: var(--surface-highest); border: 1px solid var(--outline-variant);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .brand { display: flex; flex-direction: column; gap: 2px; }
+  .title { font-size: 18px; font-weight: 700; line-height: 22px; color: var(--on-surface); }
+  .sub { font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--secondary); }
+  .nav {
+    display: flex; align-items: center; gap: 4px; padding: 4px;
+    border-radius: 9999px; background: var(--surface-lowest); border: 1px solid var(--outline-variant);
+  }
+  .tab-btn {
+    padding: 7px 18px; border-radius: 9999px; border: none; background: transparent;
+    color: var(--secondary); font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; gap: 7px; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary); color: var(--on-primary); }
+  .close-btn {
+    width: 40px; height: 40px; border-radius: 9999px;
+    background: var(--surface-high); border: 1px solid var(--outline-variant);
+    color: var(--secondary); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .search-box {
+    width: 384px; height: 40px; border-radius: 12px;
+    background: var(--surface-low); border: 1px solid var(--outline-variant);
+    padding: 0 14px; display: flex; align-items: center; gap: 10px; color: var(--secondary);
+  }
+  .search-input { flex: 1; background: transparent; border: none; color: var(--on-surface); font-size: 13px; }
+  .online-pill {
+    border-radius: 9999px; background: var(--surface-high); border: 1px solid var(--outline-variant);
+    padding: 6px 14px; font-family: 'Geist Mono', monospace; font-size: 11px; font-weight: 500;
+    color: var(--secondary);
+  }
+  .list { display: flex; flex-direction: column; gap: 12px; }
+  .player-row {
+    border-radius: 16px; background: var(--surface-low); border: 1px solid var(--outline-variant);
+    padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .p-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .p-id { display: flex; align-items: center; gap: 12px; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 9999px;
+    background: var(--primary); color: var(--on-primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; flex-shrink: 0;
+  }
+  .avatar.monster {
+    background: var(--error-container);
+    border: 1px solid rgba(255, 180, 171, 0.45);
+    color: var(--on-error-container);
+  }
+  .p-info { display: flex; flex-direction: column; gap: 2px; }
+  .p-name-row { display: flex; align-items: center; gap: 8px; }
+  .p-name { font-size: 16px; font-weight: 600; color: var(--on-surface); }
+  .role-badge {
+    border-radius: 9999px; background: var(--surface-highest); border: 1px solid var(--outline-variant);
+    padding: 2px 10px; font-size: 11px; font-weight: 500; color: var(--on-surface);
+  }
+  .role-badge.monster {
+    background: var(--error-container);
+    border-color: rgba(255, 180, 171, 0.45);
+    color: var(--on-error-container);
+  }
+  .p-stats { font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--secondary); }
+  .role-seg {
+    display: flex; align-items: center; gap: 4px; border-radius: 12px;
+    background: var(--surface-lowest); border: 1px solid var(--outline-variant); padding: 4px;
+  }
+  .r-pill {
+    padding: 5px 12px; border-radius: 8px; border: none; background: transparent;
+    color: var(--secondary); font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+  }
+  .r-pill.active { background: var(--primary); color: var(--on-primary); }
+  .r-pill.active-monster { background: var(--error); color: var(--on-error); }
+  .p-bottom {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border-top: 1px solid var(--divider); padding-top: 12px;
+  }
+  .act-group { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    border-radius: 8px; background: var(--surface-high); border: 1px solid var(--outline-variant);
+    padding: 6px 12px; font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 600;
+    color: var(--secondary); display: flex; align-items: center; gap: 6px; cursor: pointer;
+  }
+  .btn.primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .icon { display: block; flex-shrink: 0; }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <div class="hdr">
+      <div class="hdr-left">
+        <div class="brand-icon">
+          <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm0 11.5c-2.2-.7-4-2.2-5-4.1 1.4-1.2 3.1-1.9 5-1.9s3.6.7 5 1.9c-1 1.9-2.8 3.4-5 4.1z"/></svg>
+        </div>
+        <div class="brand">
+          <span class="title">Админ-панель</span>
+          <span class="sub">Operation Polar Night · gm_umbral_open</span>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="tab-btn active" s-on:click="set('tab', 0)">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          <span>Игроки</span>
+        </button>
+        <button class="tab-btn" s-on:click="set('tab', 1)">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 3v2h-2V3H8v2H6V3H4v18h2v-2h2v2h8v-2h2v2h2V3h-2zM8 17H6v-2h2v2zm0-4H6v-2h2v2zm0-4H6V7h2v2zm10 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2z"/></svg>
+          <span>RP</span>
+        </button>
+        <button class="tab-btn" s-on:click="set('tab', 2)">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
+          <span>Система</span>
+        </button>
+      </div>
+
+      <button class="close-btn" s-on:click="emit('close')">
+        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input class="search-input" s-value="search" placeholder="Поиск игрока..." />
+      </div>
+      <span class="online-pill">Онлайн: 3 игрока</span>
+    </div>
+
+    <div class="list">
+      <!-- Card 1 -->
+      <div class="player-row">
+        <div class="p-top">
+          <div class="p-id">
+            <div class="avatar"><span>S</span></div>
+            <div class="p-info">
+              <div class="p-name-row">
+                <span class="p-name">serm_commander</span>
+                <span class="role-badge">QRF</span>
+              </div>
+              <span class="p-stats">HP 100 · 5 ms</span>
+            </div>
+          </div>
+          <div class="role-seg">
+            <button class="r-pill active"><span>QRF</span></button>
+            <button class="r-pill">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19.8 18.4L14 10.67V6.5l1.35-1.69c.26-.33.03-.81-.39-.81H9.04c-.42 0-.65.48-.39.81L10 6.5v4.17L4.2 18.4c-.49.66-.02 1.6.8 1.6h14c.82 0 1.29-.94.8-1.6z"/></svg>
+              <span>Учёный</span>
+            </button>
+            <button class="r-pill">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46A11.8 11.8 0 0 0 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27z"/></svg>
+              <span>Крот</span>
+            </button>
+            <button class="r-pill">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17a6.002 6.002 0 0 0-2.83 0L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z"/></svg>
+              <span>Монстр</span>
+            </button>
+          </div>
+        </div>
+        <div class="p-bottom">
+          <div class="act-group">
+            <button class="btn primary">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+              <span>Ноуклип</span>
+            </button>
+            <button class="btn">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+              <span>Годмод</span>
+            </button>
+          </div>
+          <div class="act-group">
+            <button class="btn">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+              <span>Возродить к себе</span>
+            </button>
+            <button class="btn">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 2c1.1 0 2 .9 2 2 0 1.11-.9 2-2 2s-2-.89-2-2c0-1.1.9-2 2-2zm0 10c-1.67 0-3.14-.85-4-2.15.02-1.32 2.67-2.05 4-2.05s3.98.73 4 2.05c-.86 1.3-2.33 2.15-4 2.15z"/></svg>
+              <span>ТП к себе</span>
+            </button>
+            <button class="btn">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+              <span>ТП к нему</span>
+            </button>
+            <button class="btn">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              <span>Вылечить</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="player-row">
+        <div class="p-top">
+          <div class="p-id">
+            <div class="avatar monster"><span>K</span></div>
+            <div class="p-info">
+              <div class="p-name-row">
+                <span class="p-name">Kira_RP</span>
+                <span class="role-badge monster">Монстр</span>
+              </div>
+              <span class="p-stats">HP 450 · 28 ms</span>
+            </div>
+          </div>
+          <div class="role-seg">
+            <button class="r-pill"><span>QRF</span></button>
+            <button class="r-pill">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19.8 18.4L14 10.67V6.5l1.35-1.69c.26-.33.03-.81-.39-.81H9.04c-.42 0-.65.48-.39.81L10 6.5v4.17L4.2 18.4c-.49.66-.02 1.6.8 1.6h14c.82 0 1.29-.94.8-1.6z"/></svg>
+              <span>Учёный</span>
+            </button>
+            <button class="r-pill">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46A11.8 11.8 0 0 0 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27z"/></svg>
+              <span>Крот</span>
+            </button>
+            <button class="r-pill active-monster">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17a6.002 6.002 0 0 0-2.83 0L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z"/></svg>
+              <span>Монстр</span>
+            </button>
+          </div>
+        </div>
+        <div class="p-bottom">
+          <div class="act-group">
+            <button class="btn">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+              <span>Ноуклип</span>
+            </button>
+            <button class="btn">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+              <span>Годмод</span>
+            </button>
+          </div>
+          <div class="act-group">
+            <button class="btn">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+              <span>Возродить к себе</span>
+            </button>
+            <button class="btn">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 2c1.1 0 2 .9 2 2 0 1.11-.9 2-2 2s-2-.89-2-2c0-1.1.9-2 2-2zm0 10c-1.67 0-3.14-.85-4-2.15.02-1.32 2.67-2.05 4-2.05s3.98.73 4 2.05c-.86 1.3-2.33 2.15-4 2.15z"/></svg>
+              <span>ТП к себе</span>
+            </button>
+            <button class="btn">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+              <span>ТП к нему</span>
+            </button>
+            <button class="btn">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              <span>Вылечить</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

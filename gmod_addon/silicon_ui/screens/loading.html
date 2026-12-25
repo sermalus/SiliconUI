@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<style>
+  /* Silicon Custom Loading Screen — exact center gap (logo above center, spinner below center) */
+  :root {
+    --primary: #FFFFFF;
+    --secondary: #D4D4D8;
+    --muted: #A1A1AA;
+    --bg: #090A0C;
+    --surface-lowest: rgba(8, 9, 12, 0.68);
+    --surface-container: rgba(16, 18, 22, 0.80);
+    --surface-high: rgba(36, 40, 48, 0.82);
+    --on-surface: #F4F4F5;
+    --outline-variant: rgba(255, 255, 255, 0.12);
+    --frosted-noise: 0.015;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 100%; height: 100%;
+    position: relative;
+    font-family: 'Manrope', sans-serif;
+    color: var(--on-surface);
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 45%, #1d2430 0%, #0d1015 52%, #07080a 100%);
+  }
+  .bg-img {
+    position: fixed;
+    inset: 0;
+    width: 100%; height: 100%;
+    opacity: 0.34;
+  }
+  .bg-scrim {
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 10, 12, 0.56);
+  }
+  /* Top-Left Server & Map Card */
+  .srv-card {
+    position: fixed;
+    left: 32px; top: 32px;
+    border-radius: 16px;
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    padding: 12px 22px 12px 12px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .srv-thumb {
+    width: 52px; height: 52px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--outline-variant);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .srv-info { display: flex; flex-direction: column; gap: 3px; }
+  .srv-name { font-size: 16px; font-weight: 700; color: var(--on-surface); }
+  .srv-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .srv-map { color: var(--secondary); font-weight: 500; }
+
+  /* Exact Center Lock: empty gap at 50% Y, Silicon logo strictly ABOVE, spinner strictly BELOW */
+  .center-logo-wrap {
+    position: fixed;
+    left: 0; right: 0;
+    bottom: 52%;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .silicon-logo {
+    width: 224px; height: 62px;
+    display: block;
+  }
+  .center-spinner-wrap {
+    position: fixed;
+    left: 0; right: 0;
+    top: 52%;
+    display: flex; align-items: flex-start; justify-content: center;
+  }
+  .spinner-pill {
+    width: 40px; height: 40px;
+    border-radius: 9999px;
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon { display: block; flex-shrink: 0; }
+
+  /* Bottom-Right Progress Capsule */
+  .prog-card {
+    position: fixed;
+    right: 32px; bottom: 32px;
+    width: 420px;
+    border-radius: 16px;
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .prog-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .prog-text { display: flex; flex-direction: column; gap: 3px; }
+  .prog-title { font-size: 14px; font-weight: 700; color: var(--on-surface); }
+  .prog-detail { font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--muted); }
+  .cancel-btn {
+    border-radius: 9999px;
+    background: var(--surface-high);
+    border: 1px solid var(--outline-variant);
+    padding: 7px 16px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px; font-weight: 600;
+    color: var(--on-surface);
+    cursor: pointer;
+  }
+  .prog-track {
+    width: 100%; height: 6px;
+    border-radius: 9999px;
+    background: var(--surface-lowest);
+    display: flex; overflow: hidden;
+  }
+  .prog-fill {
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--primary);
+  }
+</style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+  <img class="bg-img" s-if="hasBg" src="asset://loading_bg" />
+  <div class="bg-scrim"></div>
+
+  <!-- Top-Left Server & Map Card -->
+  <div class="srv-card">
+    <div class="srv-thumb">
+      <svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm0 11.5c-2.2-.7-4-2.2-5-4.1 1.4-1.2 3.1-1.9 5-1.9s3.6.7 5 1.9c-1 1.9-2.8 3.4-5 4.1z"/></svg>
+    </div>
+    <div class="srv-info">
+      <span class="srv-name" s-text="serverName">Silicon RP · Pine Ridge Road</span>
+      <div class="srv-meta">
+        <span class="srv-map" s-text="mapName">gm_summerpark</span>
+        <span>•</span>
+        <span s-text="gamemode">Sandbox</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dead-center empty gap at 50% Y: logo ABOVE, spinner BELOW -->
+  <div class="center-logo-wrap">
+    <img class="silicon-logo" src="asset://logo_silicon" />
+  </div>
+  <div class="center-spinner-wrap">
+    <div class="spinner-pill">
+      <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+    </div>
+  </div>
+
+  <!-- Bottom-Right Progress Capsule -->
+  <div class="prog-card">
+    <div class="prog-top">
+      <div class="prog-text">
+        <span class="prog-title" s-text="status">Подключение к серверу</span>
+        <span class="prog-detail" s-text="detail">Подготовка мира — 84%</span>
+      </div>
+      <button class="cancel-btn" s-on:click="emit('cancel')"><span>Отмена</span></button>
+    </div>
+    <div class="prog-track">
+      <div class="prog-fill" s-style="width: progressPct + '%'"></div>
+    </div>
+  </div>
+</body>
+</html>

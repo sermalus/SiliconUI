@@ -1,0 +1,22 @@
+{
+  "alive": true,
+  "showCrosshair": true,
+  "alertVisible": false,
+  "alertTitle": "ОПОВЕЩЕНИЕ",
+  "alertText": "",
+  "hp": 100,
+  "hpPct": 100,
+  "armor": 65,
+  "armorPct": 65,
+  "selfTalking": true,
+  "radioOn": true,
+  "radioActive": false,
+  "radioStatus": "ПРИЁМ",
+  "radioFreq": "145.50 MHz",
+  "radioLabel": "Сержант Волков",
+  "radioHint": "Взять в руки — говорить",
+  "ammoShow": true,
+  "ammoClip": 30,
+  "ammoReserve": 120,
+  "toasts": []
+}
