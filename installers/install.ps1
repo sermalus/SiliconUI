@@ -50,11 +50,11 @@ $destDir = Join-Path $gmod "garrysmod\lua\bin"
 $destFile = Join-Path $destDir "gmcl_siliconui_win64.dll"
 
 Write-Host "[SiliconUI] GMod found: $gmod" -ForegroundColor Cyan
-Write-Host "[SiliconUI] x86-64 branch: $hasX64" -ForegroundColor Cyan
+Write-Host "[SiliconUI] 64-bit binary present: $hasX64" -ForegroundColor Cyan
 Write-Host "[SiliconUI] Target: $destFile" -ForegroundColor Cyan
 
 if (-not $hasX64) {
-    Write-Warning "Please switch Garry's Mod to the 'x86-64 - Chromium + 64-bit binaries' beta branch in Steam!"
+    Write-Warning "gmod_win64.exe not found. Update Garry's Mod in Steam."
 }
 
 if ($CheckOnly) {
