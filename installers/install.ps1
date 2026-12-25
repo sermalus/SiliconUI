@@ -1,9 +1,7 @@
 param(
     [string]$Url = "https://github.com/sermalus/SiliconUI/releases/latest/download/gmcl_siliconui_win64.dll",
     [string]$Sha256Url = "https://github.com/sermalus/SiliconUI/releases/latest/download/SHA256SUMS.txt",
-    [string]$AddonUrl = "https://github.com/sermalus/SiliconUI/releases/latest/download/silicon_ui.zip",
     [string]$LocalFile = "",
-    [switch]$SkipAddon,
     [switch]$CheckOnly
 )
 
@@ -92,30 +90,4 @@ try {
 }
 
 Move-Item -Force $tmp $destFile
-Write-Host "[SiliconUI] DLL installed successfully!" -ForegroundColor Green
-
-if (-not $SkipAddon) {
-    $addonDir = Join-Path $gmod "garrysmod\addons\silicon_ui"
-    $zipTmp = Join-Path $env:TEMP ("silicon_ui_" + [guid]::NewGuid().ToString("N").Substring(0, 8) + ".zip")
-    $extTmp = Join-Path $env:TEMP ("silicon_ui_ext_" + [guid]::NewGuid().ToString("N").Substring(0, 8))
-    try {
-        Write-Host "[SiliconUI] Downloading silicon_ui addon (screens, fonts, Lua bridge)..." -ForegroundColor Cyan
-        Invoke-WebRequest -Uri $AddonUrl -OutFile $zipTmp -UseBasicParsing
-        Expand-Archive -Path $zipTmp -DestinationPath $extTmp -Force
-        $srcAddon = Join-Path $extTmp "silicon_ui"
-        if (-not (Test-Path (Join-Path $srcAddon "lua\autorun\client\cl_siliconui_bridge.lua"))) {
-            throw "silicon_ui.zip is missing expected addon structure"
-        }
-        if (Test-Path -LiteralPath $addonDir) {
-            Remove-Item -LiteralPath $addonDir -Recurse -Force
-        }
-        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $addonDir) | Out-Null
-        Move-Item -LiteralPath $srcAddon -Destination $addonDir
-        Write-Host "[SiliconUI] Addon installed to $addonDir" -ForegroundColor Green
-    } finally {
-        Remove-Item -LiteralPath $zipTmp -Force -ErrorAction SilentlyContinue
-        Remove-Item -LiteralPath $extTmp -Recurse -Force -ErrorAction SilentlyContinue
-    }
-}
-
-Write-Host "[SiliconUI] Done! Restart Garry's Mod if it is running." -ForegroundColor Green
+Write-Host "[SiliconUI] Engine installed successfully! Restart Garry's Mod if it is running." -ForegroundColor Green
