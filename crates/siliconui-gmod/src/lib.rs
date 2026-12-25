@@ -42,13 +42,14 @@ fn runtime() -> &'static EngineRuntime {
                     #[cfg(not(target_os = "windows"))]
                     let (sw, sh) = (1280u32, 720u32);
 
-                    let rendered = if let Ok(mut eng) = eng_bg.lock() {
+                    let (animating, rendered) = if let Ok(mut eng) = eng_bg.lock() {
                         if sw >= 16 && sh >= 16 {
                             eng.resize(sw, sh);
                         }
-                        eng.render_frame()
+                        let anim = eng.tick_animations();
+                        (anim, eng.render_frame())
                     } else {
-                        None
+                        (false, None)
                     };
 
                     if let Some(frame) = rendered {
@@ -63,7 +64,7 @@ fn runtime() -> &'static EngineRuntime {
                         }
                         #[cfg(not(target_os = "windows"))]
                         let _ = frame;
-                        thread::sleep(Duration::from_millis(2));
+                        thread::sleep(Duration::from_millis(if animating { 16 } else { 2 }));
                     } else {
                         // Static UI: sleep completely (0.0 ms CPU impact)
                         thread::sleep(Duration::from_millis(8));

@@ -397,12 +397,21 @@ fn paint_node(
                         resvg::render(&tree, sub_tf, &mut sub_pm);
                         let mut paint = tiny_skia::PixmapPaint::default();
                         paint.opacity = opacity;
+                        paint.quality = tiny_skia::FilterQuality::Bilinear;
+                        let draw_tf = if st.transform.rotate_deg.abs() > 0.01 {
+                            let cx = w * 0.5;
+                            let cy = h * 0.5;
+                            Transform::from_rotate_at(st.transform.rotate_deg, cx, cy)
+                                .post_translate(x, y)
+                        } else {
+                            Transform::from_translate(x.round(), y.round())
+                        };
                         pixmap.draw_pixmap(
-                            x.round() as i32,
-                            y.round() as i32,
+                            0,
+                            0,
                             sub.as_ref(),
                             &paint,
-                            Transform::identity(),
+                            draw_tf,
                             clip_mask.as_ref().or(svg_clip.as_ref()),
                         );
                     } else {

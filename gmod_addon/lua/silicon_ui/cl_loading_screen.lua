@@ -6,7 +6,7 @@ if not CLIENT then return end
 
 SiliconUI = SiliconUI or {}
 SiliconUI.LOADING_TAG = "silicon"
-SiliconUI.LOADING_HOLD_SECONDS = 3.0
+SiliconUI.LOADING_HOLD_SECONDS = 6.0
 
 local function ServerHasSiliconTag()
     local tags = string.lower(GetConVar("sv_tags") and GetConVar("sv_tags"):GetString() or "")
@@ -64,15 +64,26 @@ function SiliconUI.ShowLoadingHold(extraSeconds)
         end
     end)
 
+    local shownTime = 0
+    local startedAt = SysTime()
+    local warmFrames = 0
     hook.Add("Think", "SiliconUI_LoadingHold", function()
-        local elapsed = SysTime() - start
-        if elapsed >= hold then
+        local dt = FrameTime()
+        if dt > 0 and dt < 0.08 then
+            warmFrames = warmFrames + 1
+            if warmFrames > 2 then
+                shownTime = shownTime + dt
+            end
+        end
+        if shownTime >= hold or (SysTime() - startedAt) >= 24.0 then
             hook.Remove("Think", "SiliconUI_LoadingHold")
             SiliconUI.SetVisible("silicon_loading", false)
             return
         end
     end)
 end
+
+LoadLoadingAssets()
 
 hook.Add("InitPostEntity", "SiliconUI_AutoLoadingHold", function()
     if ServerHasSiliconTag() then

@@ -90,6 +90,7 @@ pub struct SiliconEngine {
     assets: HashMap<String, Pixmap>,
     events: Vec<UiEvent>,
     last_stats: EngineStats,
+    start_time: Instant,
     dirty: bool,
 }
 
@@ -109,6 +110,7 @@ impl SiliconEngine {
             assets: HashMap::new(),
             events: Vec::new(),
             last_stats: EngineStats::default(),
+            start_time: Instant::now(),
             dirty: true,
         }
     }
@@ -490,6 +492,31 @@ impl SiliconEngine {
                 }
             }
         }
+    }
+
+    /// Advances infinite CSS spin animations on visible layers without touching static UI.
+    pub fn tick_animations(&mut self) -> bool {
+        let now_ms = self.start_time.elapsed().as_secs_f32() * 1000.0;
+        let mut animating = false;
+        for layer in &mut self.layers {
+            if !layer.visible {
+                continue;
+            }
+            for st in layer.styles.values_mut() {
+                if st.animation_infinite
+                    && st.animation_duration_ms > 1.0
+                    && st.animation_name.as_deref() == Some("spin")
+                {
+                    st.transform.rotate_deg = (now_ms / st.animation_duration_ms * 360.0) % 360.0;
+                    layer.dirty = true;
+                    animating = true;
+                }
+            }
+        }
+        if animating {
+            self.dirty = true;
+        }
+        animating
     }
 
     pub fn render_frame(&mut self) -> Option<RenderedFrame> {
