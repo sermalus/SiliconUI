@@ -1297,6 +1297,7 @@ pub fn apply_declaration(style: &mut ComputedStyle, prop: &str, val: &str, vw: f
         "animation" => parse_animation(v, style),
         "animation-name" => style.animation_name = if v == "none" { None } else { Some(v.to_string()) },
         "animation-duration" => style.animation_duration_ms = parse_time_ms(v),
+        "animation-iteration-count" => style.animation_infinite = v.trim() == "infinite",
         _ => {}
     }
 }
