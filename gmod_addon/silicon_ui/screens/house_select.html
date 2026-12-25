@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<style>
+  /* Silicon RP House Selection with real Pine Ridge Road (gm_summerpark) map — Frosted Mono, no shadow */
+  :root {
+    --primary: #FFFFFF;
+    --on-primary: #0D0E11;
+    --secondary: #D4D4D8;
+    --muted: #A1A1AA;
+    --surface-lowest: rgba(8, 9, 12, 0.68);
+    --surface-low: rgba(14, 16, 20, 0.56);
+    --surface-container: rgba(16, 18, 22, 0.82);
+    --surface-high: rgba(36, 40, 48, 0.80);
+    --surface-highest: rgba(48, 52, 62, 0.86);
+    --on-surface: #F4F4F5;
+    --outline-variant: rgba(255, 255, 255, 0.12);
+    --divider: rgba(255, 255, 255, 0.08);
+    --frosted-noise: 0.015;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Manrope', sans-serif;
+    color: var(--on-surface);
+    overflow: hidden;
+  }
+  .shell {
+    width: 1060px;
+    border-radius: 24px;
+    padding: 18px 22px;
+    background: var(--surface-container);
+    backdrop-filter: blur(24px) saturate(95%) brightness(0.92);
+    border: 1px solid var(--outline-variant);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  /* Header */
+  .hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .hdr-left { display: flex; align-items: center; gap: 12px; }
+  .silicon-logo { width: 84px; height: 23px; display: block; flex-shrink: 0; }
+  .hdr-sep { color: var(--outline-variant); font-family: 'Geist Mono', monospace; font-size: 13px; }
+  .hdr-meta { font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--secondary); letter-spacing: 0.4px; }
+  .timer-pill {
+    border-radius: 9999px;
+    background: var(--surface-high);
+    border: 1px solid var(--outline-variant);
+    padding: 6px 14px;
+    display: flex; align-items: center; gap: 7px;
+    font-family: 'Geist Mono', monospace; font-size: 12px; font-weight: 600; color: var(--primary);
+  }
+  .timer-dot { width: 7px; height: 7px; border-radius: 9999px; background: var(--primary); }
+
+  /* Title Row */
+  .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .title { font-size: 24px; font-weight: 800; line-height: 28px; color: var(--on-surface); }
+  .subtitle { font-size: 12px; color: var(--muted); }
+
+  /* Main Split: Map (left) + House Cards (right) */
+  .main-grid {
+    display: flex; align-items: stretch; gap: 16px;
+  }
+  .map-card {
+    width: 500px; height: 452px;
+    border-radius: 18px;
+    background: var(--surface-low);
+    border: 1px solid var(--outline-variant);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .map-svg { position: absolute; left: 0; top: -10px; width: 500px; height: 472px; }
+  .map-compass {
+    position: absolute; left: 14px; top: 14px;
+    border-radius: 10px;
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    padding: 5px 10px;
+    font-family: 'Geist Mono', monospace; font-size: 11px; font-weight: 600; color: var(--secondary);
+  }
+  .map-route-lbl {
+    position: absolute; right: 16px; bottom: 14px;
+    border-radius: 8px;
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    padding: 4px 10px;
+    font-family: 'Geist Mono', monospace; font-size: 10px; font-weight: 600; color: var(--secondary);
+  }
+  .map-area-lbl {
+    position: absolute; left: 18px; bottom: 14px;
+    font-family: 'Geist Mono', monospace; font-size: 10px; color: var(--muted);
+  }
+  /* Interactive House Pins on Real Map Coords */
+  .pin {
+    position: absolute;
+    width: 34px; height: 34px;
+    border-radius: 12px;
+    background: var(--surface-highest);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 800;
+    cursor: pointer;
+  }
+  .pin.selected {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+  }
+  .pin.full {
+    background: rgba(20, 22, 27, 0.85);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: var(--muted);
+  }
+  .pin-tag {
+    position: absolute;
+    border-radius: 6px;
+    background: rgba(12, 14, 18, 0.86);
+    border: 1px solid var(--outline-variant);
+    padding: 2px 6px;
+    font-family: 'Geist Mono', monospace; font-size: 9px; font-weight: 600; color: var(--secondary);
+  }
+
+  /* House List (right) */
+  .houses-col {
+    flex: 1;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .h-card {
+    flex: 1;
+    border-radius: 16px;
+    background: var(--surface-low);
+    border: 1px solid var(--outline-variant);
+    padding: 11px 15px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+    cursor: pointer;
+  }
+  .h-card.active {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.36);
+  }
+  .h-card.full { opacity: 0.56; }
+  .h-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .h-left { display: flex; align-items: center; gap: 9px; }
+  .h-num {
+    border-radius: 8px;
+    background: var(--surface-highest);
+    border: 1px solid var(--outline-variant);
+    padding: 2px 8px;
+    font-family: 'Geist Mono', monospace; font-size: 11px; font-weight: 700; color: var(--on-surface);
+  }
+  .h-num.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .h-addr { font-size: 15px; font-weight: 700; color: var(--on-surface); }
+  .h-occ {
+    border-radius: 9999px;
+    background: var(--surface-lowest);
+    border: 1px solid var(--outline-variant);
+    padding: 2px 10px;
+    font-family: 'Geist Mono', monospace; font-size: 11px; font-weight: 600; color: var(--secondary);
+  }
+  .h-tags { display: flex; align-items: center; gap: 6px; }
+  .h-tag {
+    border-radius: 9999px;
+    background: var(--surface-high);
+    border: 1px solid var(--outline-variant);
+    padding: 2px 8px;
+    font-size: 10px; font-weight: 600; color: var(--secondary);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .h-bottom {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border-top: 1px solid var(--divider); padding-top: 8px;
+  }
+  .h-res { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+  .h-res-val { color: var(--on-surface); font-weight: 600; }
+  .h-btn {
+    border-radius: 9999px;
+    background: var(--surface-high);
+    border: 1px solid var(--outline-variant);
+    padding: 5px 14px;
+    font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 700; color: var(--on-surface);
+    display: flex; align-items: center; gap: 5px;
+    cursor: pointer;
+  }
+  .h-btn.primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .h-btn.disabled { color: var(--muted); background: var(--surface-lowest); }
+
+  /* Footer */
+  .ftr {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding-top: 10px;
+    border-top: 1px solid var(--divider);
+    font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--muted);
+  }
+  .icon { display: block; flex-shrink: 0; }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <div class="hdr">
+      <div class="hdr-left">
+        <img class="silicon-logo" src="asset://logo_silicon" />
+        <span class="hdr-sep">/</span>
+        <span class="hdr-meta">PINE RIDGE ROAD · OREGON · 08 AUG 1994</span>
+      </div>
+      <div class="timer-pill">
+        <div class="timer-dot"></div>
+        <span>Выбор дома · 42 с</span>
+      </div>
+    </div>
+
+    <div class="title-row">
+      <span class="title">Выберите дом для заселения</span>
+      <span class="subtitle">Нажмите на маркер на карте или карточку справа</span>
+    </div>
+
+    <div class="main-grid">
+      <!-- Real gm_summerpark Map -->
+      <div class="map-card">
+        <svg class="map-svg" width="500" height="472" viewBox="0 0 500 472" xmlns="http://www.w3.org/2000/svg">
+          <!-- Subtle grid -->
+          <path d="M50 0V472M100 0V472M150 0V472M200 0V472M250 0V472M300 0V472M350 0V472M400 0V472M450 0V472M0 59H500M0 118H500M0 177H500M0 236H500M0 295H500M0 354H500M0 413H500" stroke="rgba(255,255,255,0.045)" stroke-width="1" fill="none"/>
+          <!-- Side driveways to houses -->
+          <path d="M163.8 290.9H88.3M163.8 309.9H73.4M163.8 121.1H115.5M359.8 352.0H329.3" stroke="rgba(255,255,255,0.22)" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <!-- Road outer casing -->
+          <polyline points="424.6,406.7 410.9,406.5 398.1,405.9 390.8,404.9 382.5,402.7 374.7,398.3 366.1,390.7 362.6,384.5 361.3,380.5 360.4,372.3 359.9,366.2 359.8,356.8 359.0,343.9 357.6,339.0 354.4,331.5 349.7,324.5 344.1,319.8 336.3,316 328.1,313.7 319.1,312.3 311.7,311.4 302.6,311.4 291.9,311.4 272.7,311.3 257.6,311.3 244.6,311.2 228.5,311.2 213.9,311.1 202.3,310.8 194.1,309.8 182.5,305.9 177.3,302.8 169.4,295.5 165.5,288.0 163.9,279.1 163.9,268.1 163.8,254.2 163.9,239.3 163.9,226.8 163.9,211.9 163.5,204.1 163.5,195.4 163.4,187.8 163.6,180.2 163.6,175.3 163.6,171.4 163.6,167.1 163.6,162.6 163.7,157.2 163.7,152.5 163.8,148.1 163.8,144.1 163.8,139.9 163.8,134.2 163.8,130.5 163.8,124.7 163.8,120.4 163.7,115.5 163.7,110.4 163.6,105.2 163.8,99.1 164.2,92.9 165.0,87.7 166,82.3 167.7,78.3 171,74.1 173.4,71.4 177.6,67.9 183.4,64.7 190.1,62.3 196.4,61.0 201.4,60.4 207.3,59.8 214.3,59.6 224.2,59.4 227.1,59.3 232.3,59.2 239.8,59.0 245.1,59.1 249.3,59.2" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Road main surface -->
+          <polyline points="424.6,406.7 410.9,406.5 398.1,405.9 390.8,404.9 382.5,402.7 374.7,398.3 366.1,390.7 362.6,384.5 361.3,380.5 360.4,372.3 359.9,366.2 359.8,356.8 359.0,343.9 357.6,339.0 354.4,331.5 349.7,324.5 344.1,319.8 336.3,316 328.1,313.7 319.1,312.3 311.7,311.4 302.6,311.4 291.9,311.4 272.7,311.3 257.6,311.3 244.6,311.2 228.5,311.2 213.9,311.1 202.3,310.8 194.1,309.8 182.5,305.9 177.3,302.8 169.4,295.5 165.5,288.0 163.9,279.1 163.9,268.1 163.8,254.2 163.9,239.3 163.9,226.8 163.9,211.9 163.5,204.1 163.5,195.4 163.4,187.8 163.6,180.2 163.6,175.3 163.6,171.4 163.6,167.1 163.6,162.6 163.7,157.2 163.7,152.5 163.8,148.1 163.8,144.1 163.8,139.9 163.8,134.2 163.8,130.5 163.8,124.7 163.8,120.4 163.7,115.5 163.7,110.4 163.6,105.2 163.8,99.1 164.2,92.9 165.0,87.7 166,82.3 167.7,78.3 171,74.1 173.4,71.4 177.6,67.9 183.4,64.7 190.1,62.3 196.4,61.0 201.4,60.4 207.3,59.8 214.3,59.6 224.2,59.4 227.1,59.3 232.3,59.2 239.8,59.0 245.1,59.1 249.3,59.2" fill="none" stroke="rgba(228,228,231,0.68)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Storehouse marker (?) north of house 4 -->
+          <circle cx="132" cy="86" r="10" fill="rgba(16,18,22,0.85)" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+        </svg>
+
+        <div class="map-compass"><span>N ↑</span></div>
+        <div class="map-area-lbl"><span>gm_summerpark · Alder County</span></div>
+        <div class="map-route-lbl"><span>ROUTE 9</span></div>
+
+        <!-- Storehouse label -->
+        <span class="pin-tag" style="left:64px;top:67px;">СКЛАД</span>
+
+        <!-- Real House Pins -->
+        <div class="pin selected" style="left:312px;top:325px;"><span>1</span></div>
+        <span class="pin-tag" style="left:256px;top:333px;">112 Rd</span>
+
+        <div class="pin" style="left:71px;top:256px;"><span>2</span></div>
+        <span class="pin-tag" style="left:110px;top:263px;">120 Rd</span>
+
+        <div class="pin full" style="left:56px;top:304px;"><span>3</span></div>
+        <span class="pin-tag" style="left:95px;top:311px;">122 Rd</span>
+
+        <div class="pin" style="left:98px;top:94px;"><span>4</span></div>
+        <span class="pin-tag" style="left:46px;top:102px;">130 Rd</span>
+      </div>
+
+      <!-- 4 House Selection Cards -->
+      <div class="houses-col">
+        <!-- House 1 (Selected preview) -->
+        <div class="h-card active">
+          <div class="h-top">
+            <div class="h-left">
+              <span class="h-num active">01</span>
+              <span class="h-addr">112 Pine Ridge Rd</span>
+            </div>
+            <span class="h-occ">1 / 2</span>
+          </div>
+          <div class="h-tags">
+            <span class="h-tag">ПК · Amazon</span>
+            <span class="h-tag">Щиток: двор</span>
+          </div>
+          <div class="h-bottom">
+            <div class="h-res"><span>Жильцы:</span><span class="h-res-val">serm_commander</span></div>
+            <button class="h-btn primary"><span>Выбрать дом</span></button>
+          </div>
+        </div>
+
+        <!-- House 2 -->
+        <div class="h-card">
+          <div class="h-top">
+            <div class="h-left">
+              <span class="h-num">02</span>
+              <span class="h-addr">120 Pine Ridge Rd</span>
+            </div>
+            <span class="h-occ">0 / 2</span>
+          </div>
+          <div class="h-tags">
+            <span class="h-tag">ПК · Amazon</span>
+            <span class="h-tag">Щиток: внутри</span>
+          </div>
+          <div class="h-bottom">
+            <div class="h-res"><span>Жильцы:</span><span class="h-res-val">Свободно</span></div>
+            <button class="h-btn"><span>Выбрать</span></button>
+          </div>
+        </div>
+
+        <!-- House 3 (Full) -->
+        <div class="h-card full">
+          <div class="h-top">
+            <div class="h-left">
+              <span class="h-num">03</span>
+              <span class="h-addr">122 Pine Ridge Rd</span>
+            </div>
+            <span class="h-occ">2 / 2</span>
+          </div>
+          <div class="h-tags">
+            <span class="h-tag">ПК · Amazon</span>
+            <span class="h-tag">Щиток: внутри</span>
+          </div>
+          <div class="h-bottom">
+            <div class="h-res"><span>Жильцы:</span><span class="h-res-val">Kira_RP, Дмитрий</span></div>
+            <button class="h-btn disabled"><span>Мест нет</span></button>
+          </div>
+        </div>
+
+        <!-- House 4 -->
+        <div class="h-card">
+          <div class="h-top">
+            <div class="h-left">
+              <span class="h-num">04</span>
+              <span class="h-addr">130 Pine Ridge Rd</span>
+            </div>
+            <span class="h-occ">0 / 2</span>
+          </div>
+          <div class="h-tags">
+            <span class="h-tag">ПК · Amazon</span>
+            <span class="h-tag">Щиток: двор</span>
+          </div>
+          <div class="h-bottom">
+            <div class="h-res"><span>Жильцы:</span><span class="h-res-val">Свободно</span></div>
+            <button class="h-btn"><span>Выбрать</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ftr">
+      <span>Ещё выбирают дом · 3</span>
+      <span>Маркеры ТВ, радио и почты привязаны к вашему дому</span>
+    </div>
+  </div>
+</body>
+</html>
