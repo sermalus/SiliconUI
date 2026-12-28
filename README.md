@@ -53,4 +53,4 @@ siliconui.Mount("my_screen", file.Read("silicon_ui/screens/my_screen.html", "GAM
 ## Ссылки
 
 - [Релизы](https://github.com/sermalus/SiliconUI/releases)
-- [SiliconRP](https://github.com/sermalus/SiliconRP) — игровой проект на базе SiliconUI
+- [SiliconRP](https://github.com/sermalus/SiliconRP) — основная система на базе SiliconUI
