@@ -62,24 +62,24 @@ if [ -z "$GMOD_DIR" ] && [ -d "$HOME/storage" ]; then
 fi
 
 if [ -z "$GMOD_DIR" ]; then
-  echo "[SiliconUI] Папка Garry's Mod не найдена." >&2
-  echo "Укажи путь вручную: curl -fsSL https://raw.githubusercontent.com/sermalus/SiliconUI/main/installers/install.sh | SILICONUI_GMOD_DIR=/путь/к/GarrysMod sh" >&2
+  echo "[SiliconUI] Garry's Mod folder not found." >&2
+  echo "Pass path manually: curl -fsSL https://raw.githubusercontent.com/sermalus/SiliconUI/main/installers/install.sh | SILICONUI_GMOD_DIR=/path/to/GarrysMod sh" >&2
   exit 1
 fi
 
 DEST_DIR="$GMOD_DIR/garrysmod/lua/bin"
 mkdir -p "$DEST_DIR"
 
-echo "[SiliconUI] Папка Garry's Mod: $GMOD_DIR"
+echo "[SiliconUI] Garry's Mod: $GMOD_DIR"
 
 if [ -f "$GMOD_DIR/gmod_win64.exe" ]; then
-  echo "[SiliconUI] Скачиваю модуль (Proton/Windows)..."
+  echo "[SiliconUI] Downloading module (Proton/Windows)..."
   curl -fsSL "$BASE_URL/gmcl_siliconui_win64.dll" -o "$DEST_DIR/gmcl_siliconui_win64.dll"
 else
-  echo "[SiliconUI] Скачиваю модуль (Native Linux)..."
+  echo "[SiliconUI] Downloading module (Native Linux)..."
   curl -fsSL "$BASE_URL/gmcl_siliconui_linux64.so" -o "$DEST_DIR/gmcl_siliconui_linux64.so"
 fi
 
 echo ""
-echo "[SiliconUI] Готово! Всё скачалось и установилось."
-echo "Можете закрыть терминал. Если Garry's Mod открыт — перезапустите игру."
+echo "[SiliconUI] Done! You can close this terminal."
+echo "Restart Garry's Mod if it is running."
