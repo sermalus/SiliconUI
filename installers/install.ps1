@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$Url = "https://github.com/sermalus/SiliconUI/releases/latest/download/gmcl_siliconui_win64.dll",
     [string]$Sha256Url = "https://github.com/sermalus/SiliconUI/releases/latest/download/SHA256SUMS.txt",
     [string]$LocalFile = "",
