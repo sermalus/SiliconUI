@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$Url = "https://github.com/sermalus/SiliconUI/releases/latest/download/gmcl_siliconui_win64.dll",
     [string]$Sha256Url = "https://github.com/sermalus/SiliconUI/releases/latest/download/SHA256SUMS.txt",
     [string]$LocalFile = "",
@@ -41,7 +41,7 @@ function Find-GModPath {
 
 $gmod = Find-GModPath
 if (-not $gmod) {
-    Write-Error "Garry's Mod folder not found. Pass path manually."
+    Write-Error "Папка Garry's Mod не найдена. Укажите путь вручную."
     exit 1
 }
 
@@ -49,16 +49,15 @@ $hasX64 = Test-Path (Join-Path $gmod "gmod_win64.exe")
 $destDir = Join-Path $gmod "garrysmod\lua\bin"
 $destFile = Join-Path $destDir "gmcl_siliconui_win64.dll"
 
-Write-Host "[SiliconUI] GMod found: $gmod" -ForegroundColor Cyan
-Write-Host "[SiliconUI] 64-bit binary present: $hasX64" -ForegroundColor Cyan
-Write-Host "[SiliconUI] Target: $destFile" -ForegroundColor Cyan
+Write-Host "[SiliconUI] Папка Garry's Mod: $gmod" -ForegroundColor Cyan
 
 if (-not $hasX64) {
-    Write-Warning "gmod_win64.exe not found. Update Garry's Mod in Steam."
+    Write-Warning "Не найден gmod_win64.exe. Обновите Garry's Mod в Steam (ветка x86-64)."
 }
 
 if ($CheckOnly) {
-    Write-Host "[SiliconUI] CheckOnly complete. Installed=$((Test-Path $destFile))" -ForegroundColor Green
+    $state = if (Test-Path $destFile) { "Да" } else { "Нет" }
+    Write-Host "[SiliconUI] Проверка завершена. Установлен: $state" -ForegroundColor Green
     exit 0
 }
 
@@ -66,10 +65,13 @@ New-Item -ItemType Directory -Force -Path $destDir | Out-Null
 
 if ($LocalFile -and (Test-Path $LocalFile)) {
     Copy-Item -Force $LocalFile $destFile
-    Write-Host "[SiliconUI] Installed local module to $destFile" -ForegroundColor Green
+    Write-Host ""
+    Write-Host "[SiliconUI] Готово! Локальный модуль установлен." -ForegroundColor Green
+    Write-Host "Можете закрыть это окно. Если Garry's Mod открыт — перезапустите игру." -ForegroundColor Green
     exit 0
 }
 
+Write-Host "[SiliconUI] Скачиваю модуль..." -ForegroundColor Cyan
 $tmp = Join-Path $env:TEMP "gmcl_siliconui_win64.dll"
 Invoke-WebRequest -Uri $Url -OutFile $tmp -UseBasicParsing
 
@@ -81,13 +83,15 @@ try {
         $actual = (Get-FileHash -Path $tmp -Algorithm SHA256).Hash.ToUpper()
         if ($expected -ne $actual) {
             Remove-Item $tmp -Force -ErrorAction SilentlyContinue
-            throw "SHA256 mismatch! expected=$expected actual=$actual"
+            throw "Ошибка контрольной суммы (SHA256). Ожидалось: $expected, получено: $actual"
         }
-        Write-Host "[SiliconUI] SHA256 verified OK." -ForegroundColor Green
+        Write-Host "[SiliconUI] Файл проверен." -ForegroundColor Green
     }
 } catch {
-    Write-Warning "Could not verify SHA256: $_"
+    Write-Warning "Не удалось проверить контрольную сумму: $_"
 }
 
 Move-Item -Force $tmp $destFile
-Write-Host "[SiliconUI] Engine installed successfully! Restart Garry's Mod if it is running." -ForegroundColor Green
+Write-Host ""
+Write-Host "[SiliconUI] Готово! Всё скачалось и установилось." -ForegroundColor Green
+Write-Host "Можете закрыть это окно. Если Garry's Mod открыт — перезапустите игру." -ForegroundColor Green
